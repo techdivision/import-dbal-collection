@@ -109,7 +109,7 @@ class CoreConfigDataFinder implements FinderInterface
         if (!isset($apiData['magento-domain']) || empty($apiData['magento-domain'])) {
             return [];
         }
-        $path = sprintf("%s/%s", rtrim('/', $apiData['magento-domain']), static::REST_API_URL);
+        $path = $this->buildApiUrl((string) $apiData['magento-domain']);
 
         try {
             $client = new \GuzzleHttp\Client();
@@ -133,6 +133,18 @@ class CoreConfigDataFinder implements FinderInterface
             $jsonData = [];
         }
         return $jsonData;
+    }
+
+    /**
+     * Builds the full API url from the configured Magento domain, e.g. https://shop.example.com/rest/all/V1/...
+     *
+     * @param string $magentoDomain The configured Magento domain (scheme and host, optional trailing slash)
+     *
+     * @return string The full url of the config API
+     */
+    protected function buildApiUrl(string $magentoDomain): string
+    {
+        return sprintf('%s/%s', rtrim($magentoDomain, '/'), static::REST_API_URL);
     }
 
     /**
